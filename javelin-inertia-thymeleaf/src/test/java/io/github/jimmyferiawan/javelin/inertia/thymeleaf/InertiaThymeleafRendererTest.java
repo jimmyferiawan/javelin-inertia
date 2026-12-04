@@ -1,5 +1,6 @@
 package io.github.jimmyferiawan.javelin.inertia.thymeleaf;
 
+import io.github.jimmyferiawan.javelin.inertia.AssetTags;
 import io.github.jimmyferiawan.javelin.inertia.InertiaConfig;
 import io.github.jimmyferiawan.javelin.inertia.InertiaPage;
 import io.github.jimmyferiawan.javelin.inertia.JacksonInertiaResponseHandler;

@@ -1,9 +1,11 @@
 package io.github.jimmyferiawan.javelin.inertia.spring;
 
+import io.github.jimmyferiawan.javelin.inertia.AssetTags;
 import io.github.jimmyferiawan.javelin.inertia.InertiaConfig;
 import io.github.jimmyferiawan.javelin.inertia.InertiaPageRenderer;
 import io.github.jimmyferiawan.javelin.inertia.InertiaResponseHandler;
 import io.github.jimmyferiawan.javelin.inertia.JacksonInertiaResponseHandler;
+import io.github.jimmyferiawan.javelin.inertia.ViteManifest;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
@@ -31,9 +33,32 @@ public class InertiaAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    public InertiaConfig inertiaConfig(InertiaProperties properties) {
-        String version = properties.getVersion() != null ? properties.getVersion() : "dev";
+    public InertiaConfig inertiaConfig(InertiaProperties properties,
+                                       ObjectProvider<ViteAssets> viteAssets) {
+        ViteAssets assets = viteAssets.getIfAvailable();
+        String version = properties.getVersion() != null ? properties.getVersion()
+                : assets != null ? assets.version()
+                : "dev";
         return new InertiaConfig(properties.getRootTemplate(), properties.getDefaultTitle(), version);
+    }
+
+    @Bean
+    @ConditionalOnProperty(prefix = "javelin.inertia.vite", name = "enabled", havingValue = "true")
+    public ViteAssets inertiaViteAssets(InertiaProperties properties) {
+        InertiaProperties.Vite vite = properties.getVite();
+        if (vite.getDevServerUrl() != null && !vite.getDevServerUrl().isBlank()) {
+            return ViteAssets.development(vite.getDevServerUrl(), vite.getEntry());
+        }
+        ViteManifest manifest = ViteManifest.load(
+                vite.getManifestPath(), getClass().getClassLoader());
+        return ViteAssets.production(manifest, vite.getEntry(), vite.getBase());
+    }
+
+    @Bean
+    @ConditionalOnMissingBean
+    public AssetTags inertiaAssetTags(ObjectProvider<ViteAssets> viteAssets) {
+        ViteAssets assets = viteAssets.getIfAvailable();
+        return assets != null ? assets.tags() : AssetTags.empty();
     }
 
     @Bean

@@ -668,6 +668,8 @@ createInertiaApp({
 
 Development mode is active when `javelin.inertia.vite.dev-server-url` is set. There is no other switch. In development the renderer emits `<script type="module" src="<dev-server-url>/@vite/client">` and the entry point from that URL; the manifest is not read.
 
+Vite resolution is opt-in through `javelin.inertia.vite.enabled=true`, so an application that only serves Inertia JSON needs no frontend build and no manifest.
+
 ### 9.2 Production mode
 
 - [ ] Read Vite manifest.
@@ -687,7 +689,7 @@ Manifest is Vite's standard `.vite/manifest.json`. For the resolved entry, read:
 - `imports` — recursively resolved chunk entries, loaded as module preloads.
 - `dynamicImports` — not emitted as tags; the client loads them on demand.
 
-A missing manifest in production is a startup failure with a clear message naming the expected path. It is not a silently blank page.
+A missing manifest while Vite resolution is enabled is a startup failure with a clear message naming the expected path. It is not a silently blank page.
 
 ### 9.3 Asset versioning
 
@@ -1351,9 +1353,11 @@ All keys are prefixed `javelin.inertia.` and bound by `InertiaProperties`. This 
 | `root-template` | String | `inertia` | Thymeleaf template name, resolved under `templates/`. |
 | `default-title` | String | `Javelin Inertia` | Title used when no `title` prop is present. |
 | `version` | String | unset | Explicit asset version. Wins over the manifest hash. |
+| `vite.enabled` | boolean | `false` | Enables Vite asset resolution. Opt-in, so a JSON-only application needs no frontend build. |
 | `vite.dev-server-url` | String | unset | When set, development mode is active and the manifest is ignored. |
 | `vite.manifest-path` | String | `classpath:static/.vite/manifest.json` | Manifest location in production. |
 | `vite.entry` | String | `src/main.ts` | Manifest key of the entry point. |
+| `vite.base` | String | `/` | Public base path prepended to emitted asset files. |
 | `flash.session-key` | String | `javelin.flash` | Session attribute holding one-shot flash data. |
 | `errors.session-key` | String | `javelin.errors` | Session attribute holding one-shot validation errors. |
 

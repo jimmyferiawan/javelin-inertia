@@ -84,6 +84,12 @@ public class InertiaProperties {
     public static class Vite {
 
         /**
+         * Enables Vite asset resolution. When disabled, no asset tags are rendered and the asset
+         * version stays {@code dev} unless set explicitly.
+         */
+        private boolean enabled;
+
+        /**
          * When set, development mode is active and the manifest is ignored.
          */
         private String devServerUrl;
@@ -97,6 +103,19 @@ public class InertiaProperties {
          * Manifest key of the frontend entry point.
          */
         private String entry = "src/main.ts";
+
+        /**
+         * Public base path prepended to emitted asset files.
+         */
+        private String base = "/";
+
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
+        }
 
         public String getDevServerUrl() {
             return devServerUrl;
@@ -120,6 +139,14 @@ public class InertiaProperties {
 
         public void setEntry(String entry) {
             this.entry = entry;
+        }
+
+        public String getBase() {
+            return base;
+        }
+
+        public void setBase(String base) {
+            this.base = base;
         }
     }
 

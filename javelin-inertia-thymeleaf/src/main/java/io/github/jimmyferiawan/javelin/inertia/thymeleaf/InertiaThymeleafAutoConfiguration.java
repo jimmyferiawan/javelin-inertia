@@ -1,6 +1,8 @@
 package io.github.jimmyferiawan.javelin.inertia.thymeleaf;
 
+import io.github.jimmyferiawan.javelin.inertia.AssetTags;
 import io.github.jimmyferiawan.javelin.inertia.InertiaResponseHandler;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -18,14 +20,11 @@ public class InertiaThymeleafAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    public AssetTags inertiaAssetTags() {
-        return AssetTags.empty();
-    }
-
-    @Bean
-    @ConditionalOnMissingBean
     public InertiaThymeleafRenderer inertiaThymeleafRenderer(
-            ITemplateEngine templateEngine, InertiaResponseHandler jsonHandler, AssetTags assets) {
-        return new InertiaThymeleafRenderer(templateEngine, jsonHandler, assets);
+            ITemplateEngine templateEngine,
+            InertiaResponseHandler jsonHandler,
+            ObjectProvider<AssetTags> assets) {
+        return new InertiaThymeleafRenderer(
+                templateEngine, jsonHandler, assets.getIfAvailable(AssetTags::empty));
     }
 }

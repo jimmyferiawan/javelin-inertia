@@ -1,4 +1,4 @@
-package io.github.jimmyferiawan.javelin.inertia.thymeleaf;
+package io.github.jimmyferiawan.javelin.inertia;
 
 import java.util.List;
 
