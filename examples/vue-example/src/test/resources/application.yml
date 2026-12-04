@@ -1,0 +1,5 @@
+javelin:
+  inertia:
+    vite:
+      # Tests run without a frontend build; asset resolution is covered by the library tests.
+      enabled: false

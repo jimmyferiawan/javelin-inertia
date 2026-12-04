@@ -1,0 +1,13 @@
+server:
+  servlet:
+    session:
+      # Session ids in URLs leak through Referer and browser history.
+      tracking-modes: cookie
+
+javelin:
+  inertia:
+    default-title: Javelin Inertia React
+    vite:
+      enabled: true
+      entry: src/main.tsx
+      base: /

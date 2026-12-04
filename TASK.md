@@ -979,6 +979,10 @@ Features:
 - [ ] Ensure examples work using the published Maven dependencies.
 - [ ] Do not rely on local `./mvnw install` for the final integration test.
 
+Examples are not part of the Maven reactor, so `./mvnw verify` at the root stays fast and needs no Node.js. Build them explicitly with `./mvnw -f examples/<name>/pom.xml verify`.
+
+Forms post JSON through the official `useForm`, so controllers read bodies with `@RequestBody`. This is a documented requirement, not an implementation detail: form-encoded binding silently produces an empty object.
+
 Examples consume `@inertiajs/vue3` and `@inertiajs/react` directly. There is no Javelin npm package to install.
 
 ---
@@ -1322,8 +1326,7 @@ The project is considered production-ready when all conditions below are satisfi
 | M4 | Thymeleaf + payload escaping | XSS payload suite green |
 | M5 | Vite manifest + asset version | Dev and production assets correct |
 | M6 | Vue example end-to-end | Playwright: navigation, form, validation |
-| M7 | React example + auth/validation | Same, plus login/logout |
-| M8 | Docs, CI, publish | Resolves from a clean Maven repository |
+| M7 | React example + auth/validation | Same, plus login/logout || M8 | Docs, CI, publish | Resolves from a clean Maven repository |
 
 M2–M4 carry the real risk. §11 (P2) should not start before M6, because deferred and merge props cannot be verified without a working frontend.
 

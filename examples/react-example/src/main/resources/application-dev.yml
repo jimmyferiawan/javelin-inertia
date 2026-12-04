@@ -1,0 +1,5 @@
+javelin:
+  inertia:
+    vite:
+      # Run `npm run dev` in this directory, then start with `--spring.profiles.active=dev`.
+      dev-server-url: http://localhost:5173
