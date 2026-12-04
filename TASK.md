@@ -388,7 +388,7 @@ Rules:
 
 `Inertia.share()`, `Inertia.version()` and `Inertia.location()` need per-request state, but core must not depend on Spring.
 
-- [ ] Define `InertiaContext` in core: current request metadata (URL, method, headers) plus the shared-prop store.
+- [ ] Define `InertiaContext` in core: current request metadata (URL, method, headers) plus the shared-prop store. It is a concrete class, not an interface; a single-implementation interface adds nothing.
 - [ ] Provide `InertiaContextHolder` in core: a `ThreadLocal` set and cleared by the Spring integration only.
 - [ ] Implement the request-scoped `InertiaContext` in `spring-boot-autoconfigure` from the current `HttpServletRequest`.
 - [ ] Clear the holder in a `finally` block so a reused thread cannot carry state.
