@@ -1,0 +1,110 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Java ${{ matrix.java }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        java: ['17', '21']
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK ${{ matrix.java }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+          cache: maven
+
+      - name: Verify
+        run: ./mvnw -B verify
+
+      - name: Publish test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: surefire-java-${{ matrix.java }}
+          path: '**/target/surefire-reports/*'
+          if-no-files-found: ignore
+
+  frontend:
+    name: Examples
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install the library
+        run: ./mvnw -B -DskipTests install
+
+      - name: Vue example
+        working-directory: examples/vue-example
+        run: |
+          npm ci
+          npm run build
+          ../../mvnw -B verify
+
+      - name: React example
+        working-directory: examples/react-example
+        run: |
+          npm ci
+          npm run build
+          ../../mvnw -B verify
+
+  artifacts:
+    name: Artifact contents
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Package
+        run: ./mvnw -B -DskipTests package
+
+      - name: Every published module ships jar, sources and javadoc
+        run: |
+          fail=0
+          for module in javelin-inertia-core javelin-inertia-thymeleaf \
+                        javelin-inertia-spring-boot-autoconfigure \
+                        javelin-inertia-spring-boot-starter; do
+            for suffix in '.jar' '-sources.jar' '-javadoc.jar'; do
+              count=$(find "$module/target" -maxdepth 1 -name "*-0.1.0-SNAPSHOT$suffix" | wc -l)
+              if [ "$count" -ne 1 ]; then
+                echo "::error::$module is missing $suffix"
+                fail=1
+              fi
+            done
+          done
+          exit $fail
+
+      - name: The POM-packaged parent ships no jar
+        run: |
+          if ls target/*.jar >/dev/null 2>&1; then
+            echo "::error::the parent module produced a jar"
+            exit 1
+          fi

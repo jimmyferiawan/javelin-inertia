@@ -1328,6 +1328,10 @@ The project is considered production-ready when all conditions below are satisfi
 | M6 | Vue example end-to-end | Playwright: navigation, form, validation |
 | M7 | React example + auth/validation | Same, plus login/logout || M8 | Docs, CI, publish | Resolves from a clean Maven repository |
 
+M8 status: documentation, CI and the release configuration are in place. Publishing itself needs
+the Maven Central credentials, a GPG key, and the first tag; the consumer installation test in
+§15.5 can only pass after that first release exists.
+
 M2–M4 carry the real risk. §11 (P2) should not start before M6, because deferred and merge props cannot be verified without a working frontend.
 
 ---
