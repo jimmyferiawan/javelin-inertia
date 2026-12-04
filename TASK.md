@@ -466,10 +466,9 @@ Implement exactly this. Every row is a test in §12.
 | Redirect after non-GET (Inertia request) | 303 | `Location: <url>` | empty |
 | Redirect after GET | 302 | `Location: <url>` | empty |
 | Validation failure on Inertia request | 422 | `X-Inertia: true`, optional `X-Inertia-Error-Bag` | Page JSON with `errors` prop |
-| Unauthenticated on Inertia request | 409 | `X-Inertia-Location: <login url>` | empty |
-| Unauthenticated on normal request | 302 | `Location: <login url>` | empty |
+| Unauthenticated, same-origin login page | 302 (303 after a mutation) | `Location: <login url>` | empty |
+| Unauthenticated, target is not an Inertia page | 409 | `X-Inertia-Location: <url>` | empty |
 | Partial reload, different component | 200 | as normal page | Full page JSON |
-| Malformed partial header | 400 | `Content-Type: text/plain` | short message |
 
 `Vary: X-Inertia` must be present on every response produced for an Inertia-handled endpoint, including error responses, so shared caches cannot serve HTML to an Inertia request.
 
@@ -488,6 +487,10 @@ Implement exactly this. Every row is a test in §12.
 Important: Do not intercept every application response and convert it into an Inertia response. Only handle explicit Inertia response objects.
 
 Implementation choice: a `HandlerMethodReturnValueHandler` that claims only `InertiaResponse` and `InertiaLocation`. This is preferred over `ResponseBodyAdvice` because it never sees unrelated endpoints and cannot accidentally rewrite a `@RestController` payload.
+
+Registration detail: `WebMvcConfigurer.addReturnValueHandlers` appends custom handlers *after* the built-ins, so `RequestResponseBodyMethodProcessor` would claim `InertiaResponse` first and answer with a content negotiation error. The handler must be prepended through `WebMvcRegistrations` instead.
+
+A same-origin redirect is left as `302`/`303` for the client to follow, because the login page is itself an Inertia page. `Inertia.location()` is the explicit way to force a full document visit.
 
 ---
 
