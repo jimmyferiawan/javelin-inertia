@@ -37,6 +37,13 @@ public class TestController {
         return "plain";
     }
 
+    @GetMapping("/xss")
+    public InertiaResponse xss() {
+        return Inertia.render("Users/Show")
+                .with("title", "<script>alert('title')</script>")
+                .with("bio", "</script><script>alert(1)</script><!-- & \"x\"");
+    }
+
     @PostMapping("/users")
     public RedirectView create() {
         return new RedirectView("/users");

@@ -18,7 +18,7 @@ public final class InertiaPage {
     private final String url;
     private final String version;
 
-    InertiaPage(String component, Map<String, Object> props, String url, String version) {
+    public InertiaPage(String component, Map<String, Object> props, String url, String version) {
         this.component = Objects.requireNonNull(component, "component");
         this.props = Collections.unmodifiableMap(new LinkedHashMap<>(props));
         this.url = Objects.requireNonNull(url, "url");

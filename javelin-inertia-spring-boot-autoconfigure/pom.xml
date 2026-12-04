@@ -44,5 +44,15 @@
             <artifactId>spring-boot-starter-web</artifactId>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-thymeleaf</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.github.jimmyferiawan</groupId>
+            <artifactId>javelin-inertia-thymeleaf</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 </project>
