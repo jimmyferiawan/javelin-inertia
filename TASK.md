@@ -755,7 +755,8 @@ Rules:
 
 - Field paths are dotted, with numeric indices for collections.
 - When `X-Inertia-Error-Bag` is present, errors are nested under that bag name: `errors: { "<bag>": { ... } }`, and the header is echoed on the response.
-- Provide a `@ControllerAdvice` that converts `MethodArgumentNotValidException` and `BindException` into a `422` page response. It must only act when the current request is an Inertia request; otherwise it delegates to normal Spring MVC handling.
+- Validation is explicit, not magic. `InertiaErrors.of(BindingResult)` builds the map and `InertiaFlash.errors(...)` stores it; the controller redirects back and the next request renders the page with `errors` populated.
+- No global `@ControllerAdvice` is registered. A library-wide advice would change how unrelated `@RestController` endpoints report validation failures, which §5.4 forbids. An application that wants the advice can add three lines itself.
 
 ### 10.4 Session and flash
 
@@ -767,6 +768,8 @@ Rules:
 - [ ] Ensure session isolation.
 
 Flash messages and validation errors share one one-shot store keyed in the session. Read and remove on the same request that consumes them; do not read in one request and remove in another.
+
+They are exposed as shared props: `errors` is always present (an empty object when there are none), `flash` only when there is data. Both are written with `InertiaFlash` and consumed by the request filter.
 
 ### 10.5 Authentication and authorization
 
@@ -1358,8 +1361,6 @@ All keys are prefixed `javelin.inertia.` and bound by `InertiaProperties`. This 
 | `vite.manifest-path` | String | `classpath:static/.vite/manifest.json` | Manifest location in production. |
 | `vite.entry` | String | `src/main.ts` | Manifest key of the entry point. |
 | `vite.base` | String | `/` | Public base path prepended to emitted asset files. |
-| `flash.session-key` | String | `javelin.flash` | Session attribute holding one-shot flash data. |
-| `errors.session-key` | String | `javelin.errors` | Session attribute holding one-shot validation errors. |
 
 ---
 

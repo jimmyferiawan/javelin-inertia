@@ -30,10 +30,6 @@ public class InertiaProperties {
 
     private final Vite vite = new Vite();
 
-    private final Flash flash = new Flash();
-
-    private final Errors errors = new Errors();
-
     public boolean isEnabled() {
         return enabled;
     }
@@ -68,14 +64,6 @@ public class InertiaProperties {
 
     public Vite getVite() {
         return vite;
-    }
-
-    public Flash getFlash() {
-        return flash;
-    }
-
-    public Errors getErrors() {
-        return errors;
     }
 
     /**
@@ -150,41 +138,4 @@ public class InertiaProperties {
         }
     }
 
-    /**
-     * One-shot flash data settings.
-     */
-    public static class Flash {
-
-        /**
-         * Session attribute holding flash data.
-         */
-        private String sessionKey = "javelin.flash";
-
-        public String getSessionKey() {
-            return sessionKey;
-        }
-
-        public void setSessionKey(String sessionKey) {
-            this.sessionKey = sessionKey;
-        }
-    }
-
-    /**
-     * One-shot validation error settings.
-     */
-    public static class Errors {
-
-        /**
-         * Session attribute holding validation errors.
-         */
-        private String sessionKey = "javelin.errors";
-
-        public String getSessionKey() {
-            return sessionKey;
-        }
-
-        public void setSessionKey(String sessionKey) {
-            this.sessionKey = sessionKey;
-        }
-    }
 }

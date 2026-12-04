@@ -10,6 +10,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.view.RedirectView;
 
+import java.util.Map;
+
 @RestController
 public class TestController {
 
@@ -46,6 +48,18 @@ public class TestController {
 
     @PostMapping("/users")
     public RedirectView create() {
+        return new RedirectView("/users");
+    }
+
+    @PostMapping("/flash")
+    public RedirectView flash() {
+        InertiaFlash.flash("success", "User saved");
+        return new RedirectView("/users");
+    }
+
+    @PostMapping("/invalid")
+    public RedirectView invalid() {
+        InertiaFlash.errors(Map.of("email", "Email is required"));
         return new RedirectView("/users");
     }
 }
