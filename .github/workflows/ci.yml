@@ -20,6 +20,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Wrapper and scripts are executable
+        run: |
+          # Windows checkouts commit these as 100644 because core.fileMode is false there,
+          # which breaks ./mvnw on Linux runners with "Permission denied".
+          fail=0
+          for file in mvnw scripts/*.sh; do
+            if [ ! -x "$file" ]; then
+              echo "::error file=$file::not executable; run git update-index --chmod=+x $file"
+              fail=1
+            fi
+          done
+          exit $fail
+
       - name: Set up JDK ${{ matrix.java }}
         uses: actions/setup-java@v4
         with:
