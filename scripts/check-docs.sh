@@ -38,6 +38,23 @@ for key in $keys; do
 done
 echo "  keys: $(echo $keys | tr '\n' ' ')"
 
+echo "==> Version consistency"
+version=$(bash scripts/project-version.sh)
+echo "  root POM: $version"
+for file in README.md docs/getting-started.md docs/installation.md \
+            examples/vue-example/pom.xml examples/react-example/pom.xml; do
+  [ -f "$file" ] || continue
+  # Only the project version and the starter version, never plugin or dependency versions.
+  while IFS= read -r quoted; do
+    if [ "$quoted" != "$version" ]; then
+      echo "  stale: $file quotes $quoted"
+      fail=1
+    fi
+  done < <(grep -oE '<version>[0-9]+\.[0-9]+\.[0-9]+</version>|<javelin-inertia\.version>[^<]+</javelin-inertia\.version>' "$file" \
+           | sed -E 's/<[^>]*>//g')
+done
+echo "  fix: bash scripts/sync-version.sh"
+
 if [ "$fail" -ne 0 ]; then
   echo "FAILED"
   exit 1

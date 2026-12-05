@@ -95,7 +95,9 @@ jobs:
           echo "Using key $key"
 
       - name: Set the release version
-        run: ./mvnw -B versions:set -DnewVersion=${{ needs.validate.outputs.version }} -DgenerateBackupPoms=false
+        run: |
+          ./mvnw -B versions:set -DnewVersion=${{ needs.validate.outputs.version }} -DgenerateBackupPoms=false
+          bash scripts/sync-version.sh ${{ needs.validate.outputs.version }}
 
       - name: Test
         run: ./mvnw -B verify

@@ -31,6 +31,9 @@ fi
 echo "==> Setting version $VERSION"
 ./mvnw -B versions:set -DnewVersion="$VERSION" -DgenerateBackupPoms=false
 
+echo "==> Propagating the version to examples and documentation"
+bash scripts/sync-version.sh "$VERSION"
+
 echo "==> Verifying"
 ./mvnw -B verify
 

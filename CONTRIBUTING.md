@@ -90,6 +90,32 @@ partial build.
 `-Dgpg.passphrase=...` also works but leaks the passphrase into the process list and shell
 history; the environment variable is the supported path.
 
+## Versioning
+
+The version lives in one place: `<version>` of the root `pom.xml`. Everything else is derived.
+
+| Consumer | How it gets the version |
+| --- | --- |
+| Maven modules | inherit it from the parent POM |
+| Examples | `scripts/sync-version.sh` rewrites `<javelin-inertia.version>` |
+| README and docs | the same script rewrites the `<version>` in the dependency snippets |
+
+To bump the version by hand:
+
+```bash
+./mvnw -B versions:set -DnewVersion=1.1.0 -DgenerateBackupPoms=false
+bash scripts/sync-version.sh
+```
+
+`scripts/release.sh` and the release workflow do both steps for you.
+
+`scripts/check-docs.sh` fails when a document or an example quotes a version that differs from
+the root POM, so drift is caught in CI rather than in a user's build.
+
+`versions:set` also refreshes `project.build.outputTimestamp`. That is expected: the timestamp
+records when the release was cut, and pinning it keeps the artifacts reproducible for that
+release.
+
 ## Reporting bugs
 
 Include:
