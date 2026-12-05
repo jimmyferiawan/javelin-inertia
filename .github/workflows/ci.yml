@@ -57,19 +57,23 @@ jobs:
       - name: Install the library
         run: ./mvnw -B -DskipTests install
 
+      - name: Resolve the version the examples should use
+        id: version
+        run: echo "value=$(./mvnw -B -q help:evaluate -Dexpression=project.version -DforceStdout)" >> "$GITHUB_OUTPUT"
+
       - name: Vue example
         working-directory: examples/vue-example
         run: |
           npm ci
           npm run build
-          ../../mvnw -B verify
+          ../../mvnw -B verify -Djavelin-inertia.version=${{ steps.version.outputs.value }}
 
       - name: React example
         working-directory: examples/react-example
         run: |
           npm ci
           npm run build
-          ../../mvnw -B verify
+          ../../mvnw -B verify -Djavelin-inertia.version=${{ steps.version.outputs.value }}
 
   artifacts:
     name: Artifact contents
@@ -88,13 +92,14 @@ jobs:
 
       - name: Every published module ships jar, sources and javadoc
         run: |
+          version=$(./mvnw -B -q help:evaluate -Dexpression=project.version -DforceStdout)
+          echo "version: $version"
           fail=0
           for module in javelin-inertia-core javelin-inertia-thymeleaf \
                         javelin-inertia-spring-boot-autoconfigure \
                         javelin-inertia-spring-boot-starter; do
             for suffix in '.jar' '-sources.jar' '-javadoc.jar'; do
-              count=$(find "$module/target" -maxdepth 1 -name "*-0.1.0-SNAPSHOT$suffix" | wc -l)
-              if [ "$count" -ne 1 ]; then
+              if [ ! -f "$module/target/$module-$version$suffix" ]; then
                 echo "::error::$module is missing $suffix"
                 fail=1
               fi
