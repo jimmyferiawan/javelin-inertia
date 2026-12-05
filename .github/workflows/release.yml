@@ -42,6 +42,37 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Without this the failure is a bare "gpg: signing failed" from deep inside the build.
+      - name: Check release prerequisites
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+          CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
+          CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
+        run: |
+          fail=0
+          check() {
+            if [ -z "${2:-}" ]; then
+              echo "::error::$1 is empty. Add it under Settings > Secrets and variables > Actions."
+              fail=1
+            else
+              echo "  ok       $1 (${#2} characters)"
+            fi
+          }
+          check GPG_PRIVATE_KEY "$GPG_PRIVATE_KEY"
+          check GPG_PASSPHRASE "$GPG_PASSPHRASE"
+          check CENTRAL_USERNAME "$CENTRAL_USERNAME"
+          check CENTRAL_PASSWORD "$CENTRAL_PASSWORD"
+
+          case "$GPG_PRIVATE_KEY" in
+            *"BEGIN PGP PRIVATE KEY BLOCK"*) ;;
+            *) if [ -n "$GPG_PRIVATE_KEY" ]; then
+                 echo "::error::GPG_PRIVATE_KEY is not an armored private key. Expected '-----BEGIN PGP PRIVATE KEY BLOCK-----'. Export it with: gpg --export-secret-keys --armor KEY_ID"
+                 fail=1
+               fi ;;
+          esac
+          exit $fail
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -51,13 +82,23 @@ jobs:
           server-username: MAVEN_USERNAME
           server-password: MAVEN_PASSWORD
           gpg-private-key: ${{ secrets.GPG_PRIVATE_KEY }}
-          gpg-passphrase: MAVEN_GPG_PASSPHRASE
+          gpg-passphrase-env-var: MAVEN_GPG_PASSPHRASE
+
+      - name: The imported key is usable
+        run: |
+          gpg --list-secret-keys --keyid-format LONG
+          key=$(gpg --list-secret-keys --with-colons | awk -F: '/^sec/ {print $5; exit}')
+          if [ -z "$key" ]; then
+            echo "::error::No secret key was imported. Check that GPG_PRIVATE_KEY contains the armored private key."
+            exit 1
+          fi
+          echo "Using key $key"
 
       - name: Set the release version
         run: ./mvnw -B versions:set -DnewVersion=${{ needs.validate.outputs.version }} -DgenerateBackupPoms=false
 
       - name: Test
-        run: ./mvnw -B verify -DskipTests=false
+        run: ./mvnw -B verify
 
       - name: Sign and publish
         env:
