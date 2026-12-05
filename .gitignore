@@ -12,8 +12,12 @@ target/
 
 node_modules/
 dist/
-.vite/
 *.local
+
+# Vite build output, but not the test fixture under src/test/resources.
+.vite/
+!javelin-inertia-spring-boot-autoconfigure/src/test/resources/static/.vite/
+!javelin-inertia-spring-boot-autoconfigure/src/test/resources/static/.vite/manifest.json
 
 .DS_Store
 Thumbs.db

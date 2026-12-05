@@ -1,0 +1,11 @@
+{
+  "src/main.ts": {
+    "file": "assets/main-abc.js",
+    "css": ["assets/main-abc.css"],
+    "imports": ["_vendor-xyz.js"]
+  },
+  "_vendor-xyz.js": {
+    "file": "assets/vendor-xyz.js",
+    "css": ["assets/vendor-xyz.css"]
+  }
+}
