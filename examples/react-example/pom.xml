@@ -4,22 +4,43 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <parent>
-        <groupId>io.github.jimmyferiawan</groupId>
-        <artifactId>javelin-inertia-parent</artifactId>
-        <version>0.1.0-SNAPSHOT</version>
-        <relativePath>../../pom.xml</relativePath>
-    </parent>
-
+    <!--
+      No parent on purpose: this example consumes the published starter, exactly as an external
+      developer would. That is what makes it a real integration test of the release.
+    -->
+    <groupId>io.github.jimmyferiawan.examples</groupId>
     <artifactId>javelin-inertia-react-example</artifactId>
+    <version>1.0.0</version>
+    <packaging>jar</packaging>
+
     <name>Javelin Inertia React Example</name>
     <description>Runnable React example for Javelin Inertia.</description>
+
+    <properties>
+        <java.version>17</java.version>
+        <maven.compiler.release>17</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <spring-boot.version>3.5.3</spring-boot.version>
+        <javelin-inertia.version>1.0.0</javelin-inertia.version>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-dependencies</artifactId>
+                <version>${spring-boot.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
 
     <dependencies>
         <dependency>
             <groupId>io.github.jimmyferiawan</groupId>
             <artifactId>javelin-inertia-spring-boot-starter</artifactId>
-            <version>${project.version}</version>
+            <version>${javelin-inertia.version}</version>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
