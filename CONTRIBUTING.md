@@ -66,6 +66,30 @@ Covers TASK 12.1: ...
 
 Keep the subject under 72 characters. Explain the reason in the body, not the diff.
 
+## Releasing
+
+Signing runs at the `verify` phase, so it also signs the parent POM. That is expected: Maven
+Central needs the parent POM published alongside the modules.
+
+`maven-gpg-plugin` only switches gpg into `--pinentry-mode loopback` when it has the passphrase.
+Without it, gpg runs non-interactively and fails with `signing failed: No pinentry`.
+
+```bash
+export MAVEN_GPG_PASSPHRASE='your-key-passphrase'
+bash scripts/release.sh 1.0.0
+```
+
+```powershell
+$env:MAVEN_GPG_PASSPHRASE = 'your-key-passphrase'
+bash scripts/release.sh 1.0.0
+```
+
+The script refuses to start without the variable, so the failure is immediate rather than after a
+partial build.
+
+`-Dgpg.passphrase=...` also works but leaks the passphrase into the process list and shell
+history; the environment variable is the supported path.
+
 ## Reporting bugs
 
 Include:

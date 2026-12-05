@@ -19,6 +19,15 @@ if [ -n "$(git status --porcelain)" ]; then
   exit 1
 fi
 
+# maven-gpg-plugin only switches to --pinentry-mode loopback when it has the passphrase.
+# Without it, gpg runs non-interactively and fails with "No pinentry" on headless shells.
+if [ -z "${MAVEN_GPG_PASSPHRASE:-}" ]; then
+  echo "MAVEN_GPG_PASSPHRASE is not set; gpg signing would fail with 'No pinentry'." >&2
+  echo "  export MAVEN_GPG_PASSPHRASE='your-key-passphrase'   (bash)" >&2
+  echo "  \$env:MAVEN_GPG_PASSPHRASE='your-key-passphrase'     (PowerShell)" >&2
+  exit 1
+fi
+
 echo "==> Setting version $VERSION"
 ./mvnw -B versions:set -DnewVersion="$VERSION" -DgenerateBackupPoms=false
 
