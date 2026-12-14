@@ -107,6 +107,11 @@ request. Typical causes:
 Shared props are per request by design. For a test, use `MockMvc` or bind a context with
 `InertiaContextHolder.set(new InertiaContext(request, config))` and clear it in `@AfterEach`.
 
+If it happens while rendering your own error page, check that you did not replace
+`InertiaContextFilter` with a plain `OncePerRequestFilter`: that base class skips error dispatches,
+so a container forward to `/error` runs without a context. The built-in filter handles those
+dispatches and reports the URL the visitor asked for.
+
 ## Only one page renders, navigation does nothing
 
 Symptom: the first page works, clicking a link does a full page load.

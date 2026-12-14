@@ -34,6 +34,11 @@ public class TestController {
         return Inertia.location("https://example.com/login");
     }
 
+    @GetMapping("/boom")
+    public InertiaResponse boom() {
+        throw new IllegalStateException("boom");
+    }
+
     @GetMapping("/plain")
     public String plain() {
         return "plain";

@@ -6,6 +6,7 @@ import io.github.jimmyferiawan.javelin.inertia.InertiaContextHolder;
 import io.github.jimmyferiawan.javelin.inertia.InertiaHeaders;
 import io.github.jimmyferiawan.javelin.inertia.InertiaRequest;
 import jakarta.servlet.FilterChain;
+import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -83,9 +84,25 @@ public class InertiaContextFilter extends OncePerRequestFilter {
         return !"GET".equals(method) && !"HEAD".equals(method);
     }
 
+    /**
+     * Keeps the context for error dispatches.
+     *
+     * <p>The container forwards to the error page after this filter has cleared the thread, so
+     * without this an error page that renders a page (or reads a shared prop) throws
+     * "No Inertia context is bound" and answers 500 instead of the intended status.</p>
+     *
+     * @return always {@code false}
+     */
+    @Override
+    protected boolean shouldNotFilterErrorDispatch() {
+        return false;
+    }
+
     private static String url(HttpServletRequest request) {
+        // An error dispatch reports /error; report the URL the visitor actually asked for.
+        Object original = request.getAttribute(RequestDispatcher.ERROR_REQUEST_URI);
+        String uri = original != null ? original.toString() : request.getRequestURI();
         String query = request.getQueryString();
-        String uri = request.getRequestURI();
         return query == null || query.isEmpty() ? uri : uri + "?" + query;
     }
 

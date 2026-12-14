@@ -21,6 +21,13 @@ All notable changes to this project are documented here. The format follows
   props, validation, authentication, redirects, partial reloads, asset versioning, Vue, React,
   deployment, troubleshooting.
 
+### Fixed
+
+- Spring: the request context filter now also handles error dispatches. A container forward to
+  `/error` used to run without a context, so an error page that renders a page or reads a shared
+  prop threw "No Inertia context is bound" and answered 500 instead of the intended status. The
+  context also reports the URL that was requested, not `/error`.
+
 ### Notes
 
 - No npm packages. Frontends use the official `@inertiajs/vue3` and `@inertiajs/react`.
